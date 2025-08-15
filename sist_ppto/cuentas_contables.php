@@ -1,0 +1,158 @@
+<?php
+include_once("valida_session.php");
+?>
+
+
+<!DOCTYPE html>
+<html dir="ltr" lang="es-ES">
+<head>
+
+	<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+
+	
+	<!-- Stylesheets
+	============================================= -->
+	<link href="http://fonts.googleapis.com/css?family=Lato:300,400,400italic,600,700|Raleway:300,400,500,600,700|Crete+Round:400italic" rel="stylesheet" type="text/css" />
+	<link rel="stylesheet" href="css/bootstrap.css" type="text/css" />
+	<link rel="stylesheet" href="css/style.css" type="text/css" />
+	<link rel="stylesheet" href="css/dark.css" type="text/css" />
+	<link rel="stylesheet" href="css/font-icons.css" type="text/css" />
+	<link rel="stylesheet" href="css/animate.css" type="text/css" />
+	<link rel="stylesheet" href="css/magnific-popup.css" type="text/css" />
+	<link rel="stylesheet" href="css/dt/jquery.dataTables.min.css" type="text/css" />
+	 <link type="text/css" href="css/bootstrap.min.css" />
+	<link type="text/css" href="css/bootstrap-timepicker.min.css" />
+	<link rel="stylesheet" href="css/responsive.css" type="text/css" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<?php
+	include("favicon.php");
+	?>
+	<!-- Document Title
+	============================================= -->
+	<title>Cuentas Contables</title>
+
+</head>
+
+<body class="stretched">
+
+	<!-- Document Wrapper
+	============================================= -->
+	<div id="wrapper" class="clearfix">
+
+		<!-- Header
+		============================================= -->
+		<?php 
+		include("menu.php");
+		 ?>
+
+		
+
+		<!-- Content
+		============================================= -->
+		<section id="content" style="margin-bottom: 0px;">
+
+			<div class="content-wrap">
+
+				<div class="container clearfix">
+					<h4>Cuentas Contables</h4>
+					<div class="row">
+						<div class="col-md-6" style="float: right;">
+							<button  class="button button-3d nomargin" data-toggle="modal" data-target="#modalcuenta_contable"  id="btnAgregarcuenta_contable" name="btnAgregarcuenta_contable" style="float: right;">+ Agregar</button>
+						</div>
+						<div class="col-md-12">
+							<p></p>
+						</div>
+						<div class="col-md-12">
+							<table width="100%"  id="cuenta_contable-grd">
+								<thead>
+									<tr>
+										<th>Codigo</th>
+										<th>Cuenta</th>
+										<th>Descripción</th>
+										<th>Vigencia</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+
+		</section>
+
+		<!-- Footer
+		============================================= -->
+		<?php include("footer.php");  ?><!-- #footer end -->
+
+	</div><!-- #wrapper end -->
+	
+	<!-- Go To Top
+	============================================= -->
+	<div id="gotoTop" class="icon-angle-up"></div>
+	
+	<!-- External JavaScripts
+	============================================= -->
+	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/plugins.js"></script>
+
+	<!-- Footer Scripts
+	============================================= -->
+	<script type="text/javascript" src="js/functions.js"></script>
+	<script type="text/javascript" src="js/jquery.validate.js"></script>
+	<script type="text/javascript" src="js/dt/jquery.dataTables.min.js"></script>
+	<script type="text/javascript" src="js/datepicker.js"></script>
+	<script type="text/javascript" src="js/cuenta_contable.js"></script>
+	<script>
+	
+	
+	</script>
+
+<div class="modal fade bs-example-modal-lg" tabindex="-1" id="modalcuenta_contable" role="dialog" aria-labelledby="modalcuenta_contable" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-body">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title" id="modalcuenta_contable">Cuentas Contables</h4>
+					</div>
+					<div class="modal-body">
+						<form id="frmcuenta_contable" name="frmcuenta_contable" class="nobottommargin" action="#" method="post">
+								<div class="col-md-4">
+									<label for="codigo_cuenta_contable">Codigo:</label>
+									<input type="text" id="codigo_cuenta_contable" name="codigo_cuenta_contable" value="" class="form-control" />
+								</div>
+								<div class="col-md-4">
+									<label for="nombre_cuenta_contable">Cuenta:</label>
+									<input type="text" id="nombre_cuenta_contable" name="nombre_cuenta_contable" value="" class="form-control" />
+								</div>
+								<div class="col-md-4">
+									<label for="descripcion_cuenta_contable">Descripción:</label>
+									<input type="text" id="descripcion_cuenta_contable" name="descripcion_cuenta_contable" value="" class="form-control" />
+								</div>
+								<div class="col-md-4">
+									<label for="vigencia_cuenta_contable">Vigencia:</label>
+
+									<select id="vigencia_cuenta_contable" name="vigencia_cuenta_contable" class="form-control">
+										<option  value="1">Si</option>
+										<option  value="2">No</option>
+									</select>
+								</div>
+							<div class="col-md-12">
+								<br/>
+							</div>
+							<div class="col_full nobottommargin">
+								<button class="button button-3d button-black nomargin" id="btnGuardarcuenta_contable" name="btnGuardarcuenta_contable" value="">Guardar</button>
+								<div id="mensaje"></div>
+								<input type="hidden" id="id" name="id" value="" />
+								<input type="hidden" id="accion" name="accion" value="nuevo" />
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

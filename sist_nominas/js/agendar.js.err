@@ -1,0 +1,718 @@
+$(function(){
+	$('#fecha_nacimiento').datepicker({
+		autoclose: true,
+		format: "dd-mm-yyyy",
+		months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+	});
+	$('#fecha').datepicker({
+		autoclose: true,
+		format: "dd-mm-yyyy",
+		months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+	});
+	$('#fecha_finalizacion').datepicker({
+		autoclose: true,
+		format: "dd-mm-yyyy",
+		months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+	});
+	$('#hora').timepicker({
+                minuteStep: 1,
+                template: '',
+                appendWidgetTo: '',
+                showSeconds: false,
+                showMeridian: false,
+                defaultTime: false
+            });
+	$('#hora_medica').timepicker({
+                minuteStep: 1,
+                template: '',
+                appendWidgetTo: '',
+                showSeconds: false,
+                showMeridian: false,
+                defaultTime: false
+            });
+	$('#modificada_por').hide();
+	$('#btnEliminartraslado').hide();
+	$('#divDiario').hide();
+	$('#divSemanal').hide();
+	$('#divMensual').hide();
+	$('#div_anulacion').hide();
+
+
+	window.setInterval("obtenerAlertas()",(60000*1)); // cada 5 min
+
+	
+
+$('input').on("keypress", function(e) {
+        /* ENTER PRESSED*/
+        if (e.keyCode == 13) {
+            /* FOCUS ELEMENT */
+            var inputs = $(this).parents("form").eq(0).find(":input");
+            var idx = inputs.index(this);
+
+            if (idx == inputs.length - 1) {
+                inputs[0].select()
+            } else {
+                inputs[idx + 1].focus(); //  handles submit buttons
+                inputs[idx + 1].select();
+            }
+            return false;
+        }
+      });
+
+$('select').on("keypress", function(e) {
+        /* ENTER PRESSED*/
+        if (e.keyCode == 13) {
+            /* FOCUS ELEMENT */
+            var inputs = $(this).parents("form").eq(0).find(":input");
+            var idx = inputs.index(this);
+
+            if (idx == inputs.length - 1) {
+                inputs[0].select()
+            } else {
+                inputs[idx + 1].focus(); //  handles submit buttons
+                inputs[idx + 1].select();
+            }
+            return false;
+        }
+      });
+
+	$('#frmemergencia').validate({
+		rules: {
+			rut_persona: {required: true},
+			fecha_ingreso: {required: true},
+			direccion: {required: true},
+			observacion: {required: true},
+			timepicker1: {required: true},
+			
+	},
+		messages: {
+			
+			fecha_ingreso:" Debe indicar fecha_ingreso",
+			direccion:" Debe indicar direccion",
+			observacion:" Debe indicar observacion",
+			timepicker1:" Debe indicar hora",
+			rut_persona:" Debe indicar hora",
+			}
+	});
+	$('#fecha_ingreso').on('change',function(){
+		var fecha = $('#fecha_ingreso').val();
+		location.href="agendar.php?dia="+fecha;
+	});
+	$('#chk_anular').on('change',function(){
+		if($('#chk_anular:checked').length){
+			$('#anular').val(1);
+		}else{
+			$('#anular').val(0);
+		}
+	});
+	$('#id_categoria').on('change', function() {
+	  $('#direccion_destino').val( $('#id_categoria option:selected').text() );
+	})
+	$('#rut_persona').keypress(function(e) {
+	    if(e.which == 13) {
+	        var rut_persona = $('#rut_persona').val();
+			$.ajax({
+				type:'GET',
+				url:'php/traslado.php',
+				data:'buscar_persona='+rut_persona,
+				success: function(data){
+					response = JSON.parse(data);
+					if(response.success)
+					{
+						$('#nombre_persona').val(response.nombre);
+						$('#apellido_persona').val(response.apellido);
+						$('#direccion_persona').val(response.direccion);
+						
+						$('#telefono_persona').val(response.telefono);
+						$('#id_persona').val(response.id_persona);
+						$('#id_abreviatura').val(response.id_abreviatura_direccion);
+						$('#numero_direccion').val(response.numero_direccion);
+						$('#sector').val(response.sector);
+						$('#fecha_nacimiento').val(response.fecha_nacimiento);
+
+						$('#direccion_origen').val($('#id_abreviatura option:selected').text() + " " + response.direccion + " " + response.numero_direccion + " Sector : " + response.sector);
+						//DESPLIEGA DATOS DE LA PERSONA
+					}
+					else
+					{
+						$('#nombre_persona').val();
+						$('#apellido_persona').val();
+						$('#direccion_persona').val();
+						$('#telefono_persona').val();
+						$('#id_persona').val();
+						$('#id_abreviatura').val();
+						$('#numero_direccion').val();
+						$('#sector').val();
+						$('#fecha_nacimiento').val();
+						//NO EXISTE
+					}
+				}
+			});
+			return false;
+	    }
+
+	});
+	/*$('#rut_persona').on('dblclick',function(){
+		$('#modalPersonas').modal('show');
+	});	*/
+	$('#imgBuscar').on('click',function(){
+		$('#modalPersonas').modal('show');
+	});
+	$('#imgPeriodicidad').on('click',function(){
+		$('#modalPeriodicidad').modal('show');
+	});
+	$('.rdPeriodoCls').on('click',function(){
+		
+		var periodo = $(this).val();
+		if(periodo=='diario'){
+			$('#divDiario').show();
+			$('#divSemanal').hide();
+			$('#divMensual').hide();
+		}
+		if(periodo=='semanal'){
+			$('#divDiario').hide();
+			$('#divSemanal').show();
+			$('#divMensual').hide();
+		}
+		if(periodo=='mensual'){
+			$('#divDiario').hide();
+			$('#divSemanal').hide();
+			$('#divMensual').show();
+		}
+
+	});
+	$('#rut_persona').on('blur',function(){
+		var rut_persona = $('#rut_persona').val();
+		$.ajax({
+			type:'GET',
+			url:'php/traslado.php',
+			data:'buscar_persona='+rut_persona,
+			success: function(data){
+				response = JSON.parse(data);
+					if(response.success)
+					{
+						$('#nombre_persona').val(response.nombre);
+						$('#apellido_persona').val(response.apellido);
+						$('#direccion_persona').val(response.direccion);
+						
+						$('#telefono_persona').val(response.telefono);
+						$('#id_persona').val(response.id_persona);
+						$('#id_abreviatura').val(response.id_abreviatura_direccion);
+						$('#numero_direccion').val(response.numero_direccion);
+						$('#sector').val(response.sector);
+						$('#fecha_nacimiento').val(response.fecha_nacimiento);
+
+						$('#direccion_origen').val($('#id_abreviatura option:selected').text() + " " + response.direccion + " " + response.numero_direccion + " Sector : " + response.sector);
+						//DESPLIEGA DATOS DE LA PERSONA
+					}
+					else
+					{
+						$('#nombre_persona').val();
+						$('#apellido_persona').val();
+						$('#direccion_persona').val();
+						$('#telefono_persona').val();
+						$('#id_persona').val();
+						$('#id_abreviatura').val();
+						$('#numero_direccion').val();
+						$('#sector').val();
+						$('#fecha_nacimiento').val();
+						//NO EXISTE
+					}
+			}
+		});
+		
+	});
+	$('.cita').on('dblclick',function(){
+		
+
+		var id_traslado = $(this).attr("data-traslado");
+		
+		$.ajax({
+			type:'GET',
+			url:'php/traslado.php',
+			data:'buscar_traslado='+id_traslado,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+
+					$('#usuario_modifica').css("display","block");
+					$('#modificada_por').css("display","block");
+					
+					$('#id_traslado').val(response.res[0].id_traslado);
+					$('#rut_persona').val(response.res[0].rut);
+					$('#nombre_persona').val(response.res[0].nombre);
+					$('#apellido_persona').val(response.res[0].apellido);
+					$('#direccion_persona').val(response.res[0].direccion);
+					$('#telefono_persona').val(response.res[0].telefono);
+					$('#direccion_destino').val(response.res[0].direccion_destino);
+					$('#direccion_origen').val(response.res[0].direccion_origen);
+					$('#id_categoria').val(response.res[0].id_categoria);
+					$('#fecha').val(response.res[0].fecha_hora);
+					$('#hora').val(response.res[0].hora);
+					$('#fecha_nacimiento').val(response.res[0].fecha_nacimiento);
+					$('#id_persona').val(response.res[0].id_persona);
+					$('#observacion').val(response.res[0].observacion);
+					$('#id_abreviatura').val(response.res[0].id_abreviatura_direccion);
+					$('#numero_direccion').val(response.res[0].numero_direccion);
+					$('#sector').val(response.res[0].sector);
+					$('#id_movil').val(response.res[0].id_movil);
+					$('#id_usuario_chofer').val(response.res[0].id_chofer);
+					$('#hora_medica').val(response.res[0].hora_medica);
+
+					$('#usuario_modifica').text("Creada por : " + response.res[0].usuario_crea);
+					$('#modificada_por').text("Modificada por : " + response.res[0].usuario_modifica + " (" + response.res[0].fecha_modifica + ")");
+					$('#modificada_por').show();
+					$('#btnGuardartraslado').text('Modificar');
+					$('#div_anulacion').show();
+
+					$('#accion').val('modificar');
+					if(response.eliminar==1){
+						//$('#btnEliminartraslado').css("display","block");
+						$('#btnEliminartraslado').show();
+					}else{
+						//$('#btnEliminartraslado').css("display","none");
+						$('#btnEliminartraslado').hide();
+					}
+					if(response.res[0].anulado==1){
+						$('#chk_anular').attr("checked",true);
+						$('#anular').val(response.res[0].anulado);
+						$("#traslado_form :input").attr("disabled", true);
+						$("#imgPeriodicidad").hide();
+						
+					}else{
+						$('#chk_anular').attr("checked",false);
+						$('#anular').val(0);
+						$("#traslado_form :input").attr("disabled", false);
+						$("#imgPeriodicidad").show();
+					}
+					//DESPLIEGA DATOS DE LA PERSONA
+				}
+				else
+				{
+					
+					//NO EXISTE
+				}
+			}
+		});
+		$('#modalAgendar').modal('show');
+	});
+	$('.blanco').on('dblclick',function(){
+		$('#frmtraslado').trigger('reset');
+		$('#btnGuardartraslado').text('Agendar!');
+		//$('#frmtraslado').trigger('reset');
+		$('#usuario_modifica').css("display","none");
+		$('#modificada_por').css("display","none");
+		$('#btnEliminartraslado').hide();
+		$('#id').val('');
+		$('#id_traslado').val('');
+		$('#id_persona').val('');
+		$('#frmtraslado').trigger('reset');
+		$('#fecha').val($('#fecha_ingreso').val());
+		$('#hora').val($(this).attr('data-hora'));
+		$('#accion').val('nuevo');
+		$('#div_anulacion').hide();
+		$('#anular').val(0);
+		$("#traslado_form :input").attr("disabled", false);
+		$("#imgPeriodicidad").show();
+		$('#modalAgendar').modal('show');
+	});
+	$('#btnAgregartraslado').on('click',function(){
+		$('#btnGuardartraslado').text('Agendar!');
+		$('#frmtraslado').trigger('reset');
+		$('#fecha').val($('#fecha_ingreso').val());
+		$('#hora').val($(this).attr('data-hora'));
+		$('#usuario_modifica').css("display","none");
+		$('#modificada_por').css("display","none");
+		
+		$('#modalAgendar').modal('show');
+	});
+	$('#frmemergencia').on('submit',function(){
+			return false;
+	});
+	$('#btnEliminartraslado').on('click',function(){
+		var fecha = $('#fecha_ingreso').val();
+		eliminar($('#id_traslado').val(),fecha);
+		return false;
+	});
+
+
+
+
+
+	$('#btnNot').on('click',function(){
+
+		obtenerAlertas();
+		$('#modalNotificacion').modal('show');
+	});
+
+
+
+
+
+
+
+	$('#btnGuardartraslado').on('click',function(){
+		if($('#frmtraslado').valid()==false)
+		{
+			return false;
+		}
+		if($('#rut_persona').val()==''){
+			alert("Debe indicar el rut de la persona.");
+			return false;
+		}
+		if($('#nombre_persona').val()==''){
+			alert("Debe indicar al menos el nombre.");
+			return false;
+		}
+		
+		var dataPeriocidad = {
+				tipoTraslado : $('input:radio[name=rdPeriodo]:checked').val(),
+				typeCantDias : $('input:radio[name=rdcantidad_dias]:checked').val(),
+				cantDias : $('#cantidad_dias').val(),
+				cadaNSemana : $('#cantidad_semanas').val(),
+				lunesChecked : $('#chkLun').is(":checked"),
+				martesChecked : $('#chkMar').is(":checked"),
+				miercolesChecked : $('#chkMie').is(":checked"),
+				juevesChecked : $('#chkJue').is(":checked"),
+				viernesChecked : $('#chkVie').is(":checked"),
+				sabadoChecked : $('#chkSab').is(":checked"),
+				domingoChecked : $('#chkDom').is(":checked"),
+				typeCantMeses : $('input:radio[name=rdPeriodoMensual]:checked').val(),
+				diaDia : $('#dia_dia').val(),
+				diaMes : $('#dia_meses').val(),
+				inicioDia : $('#cmb_inicio_dia').val(),
+				inicioDiaSemana : $('#cmb_inicio_dia_semana').val(),
+				inicioMes : $('#inicio_mes').val(),
+				fechaFinalizacion : $('#fecha_finalizacion').val()
+			};
+		
+		if(validatePeriocidad(dataPeriocidad)){
+			$('#btnGuardartraslado').text('Agendando...');
+//			$('#btnGuardartraslado').attr('disabled','disabled');
+			var frm = $('#frmtraslado').serialize() +'&'+ $.param(dataPeriocidad);
+			$.ajax({
+				type:'POST',
+				url:'php/traslado.php',
+				data:frm,
+				success: function(data){
+					console.log(data);
+					response = JSON.parse(data);
+					if(response.success){
+						
+						location.href='agendar.php?dia='+$("#fecha").val();
+						//$('#frmtraslado').trigger('reset');
+						//tabla.ajax.reload();
+						//$('#btnGuardartraslado').text('Agendar');
+						//$('#btnGuardartraslado').removeAttr('disabled');
+			
+					}
+					else
+					{
+						$('#mensaje').html('<p style="color:#F00">Error al ingresar</p>');
+					}
+				}
+			});
+		}
+		return false;
+	});
+
+var tabla  ;
+$(document).ready(function() {
+tabla= $('#retorno-grd').DataTable( {
+		'processing': true,
+		'serverSide': true,
+		'ajax': 'php/traslado.php',
+		'language': {
+			'sProcessing':     'Procesando...',
+			'sLengthMenu':     'Mostrar _MENU_ registros',
+			'sZeroRecords':    'No se encontraron resultados',
+			'sEmptyTable':     'Ningún dato disponible en esta tabla',
+			'sInfo':           'Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros',
+			'sInfoEmpty':      'Mostrando registros del 0 al 0 de un total de 0 registros',
+			'sInfoFiltered':   '(filtrado de un total de _MAX_ registros)',
+			'sInfoPostFix':    '',
+			'sSearch':         'Buscar:',
+			'sUrl':            '',
+			'sInfoThousands':  ',',
+			'sLoadingRecords': 'Cargando...',
+			'oPaginate': {
+				'sFirst':    'Primero',
+				'sLast':     'Último',
+				'sNext':     'Siguiente',
+				'sPrevious': 'Anterior'
+			},
+			'oAria': {
+				'sSortAscending':  ': Activar para ordenar la columna de manera ascendente',
+				'sSortDescending': ': Activar para ordenar la columna de manera descendente'
+			}
+		}
+		} );
+});
+});
+function eliminar(id,fecha){
+	
+	$.ajax({
+		type:'GET',
+		url:'php/traslado.php',
+		data:'validateDelete='+id,
+		success: function(data){
+			response = JSON.parse(data);
+			if(!response.success){
+				eliminarData('¿Este traslado posee periocidad, esta seguro de eliminar este registro?',id,fecha);
+				return false;
+			}
+			else{
+				eliminarData('¿Esta seguro de eliminar este registro?',id,fecha);
+				return false;
+			}
+		}
+	});
+	return false;
+	
+}
+
+function eliminarData(type, id,fecha){
+	if(confirm(type)){
+		$.ajax({
+				type:'GET',
+				url:'php/traslado.php',
+				data:'eliminar='+id,
+				success: function(data){
+					response = JSON.parse(data);
+					if(response.success)
+					{
+						location.href='agendar.php?dia='+fecha;
+					}
+					else
+					{
+						alert("Hubo un error al eliminar.");
+					}
+				}
+			});
+	}
+	return false;
+}
+function aceptar(id){
+	//if(confirm('¿Esta seguro de eliminar este registro?')){
+	$.ajax({
+			type:'GET',
+			url:'php/traslado.php',
+			data:'aceptar='+id,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					//location.href='agendar.php';
+					//cierra modal
+
+				}
+				else
+				{
+					alert("Hubo un error al aceptar.");
+				}
+			}
+		});
+	//}
+}
+function modificar_retorno(id){
+	$.ajax({
+			type:'GET',
+			url:'php/traslado.php',
+			data:'buscar_traslado='+id,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					$('#usuario_modifica').css("display","block");
+					$('#modificada_por').css("display","block");					
+					$('#id_traslado').val(response.res[0].id_traslado);
+					$('#rut_persona').val(response.res[0].rut);
+					$('#nombre_persona').val(response.res[0].nombre);
+					$('#apellido_persona').val(response.res[0].apellido);
+					$('#direccion_persona').val(response.res[0].direccion);
+					$('#telefono_persona').val(response.res[0].telefono);
+					$('#direccion_destino').val(response.res[0].direccion_destino);
+					$('#direccion_origen').val(response.res[0].direccion_origen);
+					$('#id_categoria').val(response.res[0].id_categoria);
+					$('#fecha').val(response.res[0].fecha_hora);
+					$('#hora').val(response.res[0].hora);
+					$('#fecha_nacimiento').val(response.res[0].fecha_nacimiento);
+					$('#id_persona').val(response.res[0].id_persona);
+					$('#observacion').val(response.res[0].observacion);
+					$('#id_abreviatura').val(response.res[0].id_abreviatura_direccion);
+					$('#numero_direccion').val(response.res[0].numero_direccion);
+					$('#sector').val(response.res[0].sector);
+					$('#id_movil').val(response.res[0].id_movil);
+					$('#id_usuario_chofer').val(response.res[0].id_chofer);
+					$('#anular').val(response.res[0].anulado);
+					$('#usuario_modifica').text("Creada por : " + response.res[0].nombre_usuario);
+					$('#modificada_por').text("Modificada por : " + response.res[0].usuario_modifica + " (" + response.res[0].fecha_modifica + ")");
+					$('#modificada_por').show();
+					$('#btnGuardartraslado').text('Modificar');
+					$('#accion').val('modificar');
+					if(response.eliminar==1){
+						//$('#btnEliminartraslado').css("display","block");
+						$('#btnEliminartraslado').show();
+					}else{
+						//$('#btnEliminartraslado').css("display","none");
+						$('#btnEliminartraslado').hide();
+					}
+					//DESPLIEGA DATOS DE LA PERSONA
+				}
+				else
+				{
+					
+					//NO EXISTE
+				}
+			}
+		});
+		$('#modalAgendar').modal('show');
+}
+function modificar(id){
+	$.ajax({
+			type:'GET',
+			url:'php/emergencia.php',
+			data:'modificar='+id,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					$('#id_movil').val(response.res[0].id_movil);
+					$('#fecha_ingreso').val(response.res[0].fecha_ingreso);
+					$('#direccion').val(response.res[0].direccion);
+					$('#id_usuario').val(response.res[0].id_usuario);
+					$('#accion').val('modificar');
+					$('#id').val(id);
+					$('#modalemergencia').modal('show');
+				}
+				else
+				{
+					$('#mensaje').html('<p style="color:#F00">Error al modificar</p>');
+				}
+			}
+		});
+}
+
+function obtenerAlertas() {
+	console.log(1);
+	var mostrar=0;
+	$.ajax({
+		type:'GET',
+		url:'php/traslado.php',
+		data:'traslados_proximos=true',
+		success: function(data){
+			response = JSON.parse(data);
+			//console.log(response);
+			if(response.success)
+			{	
+				//limpiar lista
+				$("#tbl_notificaciones > tbody").empty();
+				//recorrer lista
+				response.res.forEach(function(element) {
+					console.log(element);
+					if(element.anulado != 1){
+						if(element.notificado==1){
+							$('#tbl_notificaciones > tbody:last-child').append('<tr><td>'+ element.nombre + ' ' + element.apellido +'</td><td>'+  element.observacion +'</td><td>'+ element.nombre_categoria + ' ' + element.direccion_destino +'</td><td>'+ element.fecha_traslado  +'</td><td>'+ element.hora  +'</td><td>Notificado</td></tr>');
+						}else{
+							new Audio("snd/notificacion.mp3").play();
+							window.setInterval("destacarTitulo()",(1000));
+							mostrar=1;
+							$('#tbl_notificaciones > tbody:last-child').append('<tr><td>'+ element.nombre + ' ' + element.apellido +'</td><td>'+  element.observacion +'</td><td>'+ element.nombre_categoria + ' ' + element.direccion_destino +'</td><td>'+ element.fecha_traslado  +'</td><td>'+ element.hora  +'</td><td><button id="btnAceptar" onclick="aceptar('+ element.id_traslado  +');">Aceptar</button></td></tr>');
+						}
+					}
+					//agregar elementos a lista
+				});
+				//mostrar modal
+				if(mostrar==1){
+					$('#modalNotificacion').modal('show');	
+				}
+				
+				/**response.res.forEach(function(element) {
+
+					Push.create("Hola Mundo !",{
+						body: "Traslado desde " + element.direccion_origen + " a "+ element.direccion_destino+", a las " + element.hora,
+						icon: "https://pbs.twimg.com/profile_images/1550374393/coco_thumb.jpg",
+						timeout: 10000,
+					});
+				});*/
+				/*
+				Push.create("Hola Mundo !",{
+					body: "Tutoriales en menos de 15 min",
+					icon: "https://pbs.twimg.com/profile_images/1550374393/coco_thumb.jpg",
+					timeout: 10000,
+				});*/
+			}
+			else
+			{}
+		}
+	});
+}
+function destacarTitulo() {
+	if($('#titulo_notificacion').attr("data-color")=="blanco"){
+		$('#titulo_notificacion').css("background-color","#fff000");
+		$('#titulo_notificacion').attr("data-color","amarillo")
+	}else{
+		$('#titulo_notificacion').css("background-color","#ffffff");
+		$('#titulo_notificacion').attr("data-color","blanco")
+	}
+}
+
+function validatePeriocidad(obj){
+	var flag = true;
+	if(obj.tipoTraslado == 'diario'){
+		
+		if(obj.typeCantDias === undefined){
+			alert('Debe seleccionar tipo.')
+			flag = false;
+		}else if(obj.typeCantDias == '1'){
+			if(obj.cantDias == '' || obj.cantDias == null || obj.cantDias == 'null' || !$.isNumeric(obj.cantDias)){
+				alert('Debe ingresar una cantidad de dias valida.')
+				flag = false;
+			}
+		}else if(obj.typeCantDias != '0'){
+			alert('Debe seleccionar un tipo de traslado diario.')
+			flag = false;
+		}
+
+	}else if(obj.tipoTraslado == 'semanal'){
+		if(obj.cadaNSemana == '' || obj.cadaNSemana == null || obj.cadaNSemana == 'null' || !$.isNumeric(obj.cadaNSemana)){ 
+			alert('Debe ingresar una cantidad de semanas valida.')
+			flag = false;
+		}else if(!obj.lunesChecked && !obj.martesChecked &&  !obj.miercolesChecked && !obj.juevesChecked && !obj.viernesChecked && !obj.sabadoChecked && !obj.domingoChecked){
+			alert('Debe seleccionar al menos un dia de la semana.')
+			flag = false;
+		}
+	}else if(obj.tipoTraslado == 'mensual'){
+		if(obj.typeCantMeses === undefined){
+			alert('Debe seleccionar tipo.')
+			flag = false;
+		}else if(obj.typeCantMeses == 'dia'){
+			if(obj.diaDia == '' || obj.diaDia == null || obj.diaDia == 'null' || !$.isNumeric(obj.diaDia)){
+				alert('Debe completar todos los datos asociados a la opcion seleccionada.')
+				flag = false;
+			}else{
+				if(obj.diaMes == '' || obj.diaMes == null || obj.diaMes == 'null' || !$.isNumeric(obj.diaMes)){
+					alert('Debe completar todos los datos asociados a la opcion seleccionada.')
+					flag = false;
+				}
+			}
+
+		}else if(obj.typeCantMeses == 'inicio'){
+			if(obj.inicioMes == '' || obj.inicioMes == null || obj.inicioMes == 'null' || !$.isNumeric(obj.inicioMes)){
+					alert('Debe completar todos los datos asociados a la opcion seleccionada.')
+					flag = false;
+				}
+		}else{
+			alert('Debe seleccionar al menos un parametro mensual.')
+			flag = false;
+		}
+		
+	}
+	if(flag && obj.tipoTraslado != undefined && obj.fechaFinalizacion == ''){
+		alert('Debe ingresar una fecha de finalizacion.')
+		flag = false;
+	}
+	return flag;
+
+}

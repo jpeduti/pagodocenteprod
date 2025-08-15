@@ -1,0 +1,237 @@
+$(function(){
+	$('#frmretorno').validate({
+		rules: {
+			id_persona: {required: true},
+			id_movil: {required: true},
+			id_chofer: {required: true},
+			id_usuario_creador: {required: true},
+			fecha_creacion: {required: true},
+			id_usuario_modifica: {required: true},
+			fecha_modifica: {required: true},
+			direccion: {required: true},
+			hora: {required: true},
+			observacion: {required: true},
+	},
+		messages: {
+			id_persona:" Debe indicar id_persona",
+			id_movil:" Debe indicar id_movil",
+			id_chofer:" Debe indicar id_chofer",
+			id_usuario_creador:" Debe indicar id_usuario_creador",
+			fecha_creacion:" Debe indicar fecha_creacion",
+			id_usuario_modifica:" Debe indicar id_usuario_modifica",
+			fecha_modifica:" Debe indicar fecha_modifica",
+			direccion:" Debe indicar direccion",
+			hora:" Debe indicar hora",
+			observacion:" Debe indicar observacion",
+			}
+	});
+	$('#rut_persona').on('blur',function(){
+		var rut_persona = $('#rut_persona').val();
+		$.ajax({
+			type:'GET',
+			url:'php/persona.php',
+			data:'buscar_persona='+rut_persona,
+			success: function(data){
+				response = JSON.parse(data);
+					if(response.success)
+					{
+						$('#direccion').val(response.res[0].direccion + ' ' + response.res[0].numero_direccion);
+						$('#lblnombre_persona').text("Nombre : " + response.res[0].nombre + " " + response.res[0].apellido);
+						$('#id_persona').val(response.res[0].id_persona);
+						$('#id_abreviatura').val(response.res[0].id_abreviatura_direccion);
+						/*$('#apellido_persona').val(response.apellido);
+						
+						
+						$('#telefono_persona').val(response.telefono);
+						$('#id_persona').val(response.id_persona);
+						
+						$('#numero_direccion').val(response.numero_direccion);
+						$('#sector').val(response.sector);
+						$('#fecha_nacimiento').val(response.fecha_nacimiento);
+
+						$('#direccion_origen').val($('#id_abreviatura option:selected').text() + " " + response.direccion + " " + response.numero_direccion + " Sector : " + response.sector);
+						*/
+						
+					}
+					else
+					{
+						
+					}
+			}
+		});
+		
+	});
+	$('#btnAgregarretorno').on('click',function(){
+		$('#btnGuardarretorno').text('Guardar');
+		$('#btnGuardarretorno').removeAttr('disabled');
+		$('#accion').val('nuevo');
+		$('#frmretorno').trigger('reset');
+		$('#id').val('');
+		$('#content').css('display','block');
+	});
+	$('#frmretorno').on('submit',function(){
+			return false;
+	});
+	$('#btnGuardarretorno').on('click',function(){
+		var error=0;
+		if($('#rut_persona').val()==''){
+			alert("Debe indicar el rut de una rut_persona.");
+			return false;
+		}
+		if($('#id_chofer').val()==0){
+			alert("Debe seleccionar un chofer para el movil.");
+			return false;
+		}
+		if($('#id_movil').val()==0){
+			alert("Debe seleccionar un movil para el retorno.");
+			return false;
+		}
+		if($('#frmretorno').valid()==false)
+		{
+			return false;
+		}
+		if($('#id_persona').val()==0)
+		{
+			alert("El rut de la persona no existe en la base de datos.")
+			return false;
+		}
+		if($('#id_persona').val()=='')
+		{
+			alert("El rut de la persona no existe en la base de datos.")
+			return false;
+		}
+		/*var rut_persona = $('#rut_persona').val();
+		$.ajax({
+			type:'GET',
+			url:'php/persona.php',
+			data:'buscar_persona='+rut_persona,
+			success: function(data){
+				response = JSON.parse(data);
+					if(response.success)
+					{
+
+					}
+					else
+					{
+						error="rut";
+						return false;
+					}
+			}
+		});
+
+		if(error=="rut"){
+			alert("El rut de la persona no existe en la base de datos.")
+			return false;
+		}*/
+
+		$('#btnGuardarretorno').text('Guardando...');
+		$('#btnGuardarretorno').attr('disabled','disabled');
+		var frm = $('#frmretorno').serialize();
+		$.ajax({
+			type:'POST',
+			url:'php/retorno.php',
+			data:frm,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					$('#frmretorno').trigger('reset');
+					tabla.ajax.reload();
+					$('#lblnombre_persona').text("Nombre : ");
+					$('#id_persona').val('');
+					$('#btnGuardarretorno').text('Guardar');
+					$('#btnGuardarretorno').removeAttr('disabled');
+					$('.close').click();
+				}
+				else
+				{
+					$('#mensaje').html('<p style="color:#F00">Error al ingresar</p>');
+				}
+			}
+		});
+	});
+var tabla  ;
+$(document).ready(function() {
+tabla= $('#retorno-grd').DataTable( {
+		'processing': true,
+		'serverSide': true,
+		"order": [[ 0, "desc" ]],
+		'ajax': 'php/retorno.php',
+		'language': {
+			'sProcessing':     'Procesando...',
+			'sLengthMenu':     'Mostrar _MENU_ registros',
+			'sZeroRecords':    'No se encontraron resultados',
+			'sEmptyTable':     'Ningún dato disponible en esta tabla',
+			'sInfo':           'Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros',
+			'sInfoEmpty':      'Mostrando registros del 0 al 0 de un total de 0 registros',
+			'sInfoFiltered':   '(filtrado de un total de _MAX_ registros)',
+			'sInfoPostFix':    '',
+			'sSearch':         'Buscar:',
+			'sUrl':            '',
+			'sInfoThousands':  ',',
+			'sLoadingRecords': 'Cargando...',
+			'oPaginate': {
+				'sFirst':    'Primero',
+				'sLast':     'Último',
+				'sNext':     'Siguiente',
+				'sPrevious': 'Anterior'
+			},
+			'oAria': {
+				'sSortAscending':  ': Activar para ordenar la columna de manera ascendente',
+				'sSortDescending': ': Activar para ordenar la columna de manera descendente'
+			}
+		}
+		} );
+});
+});
+function eliminar(id){
+	if(confirm('¿Esta seguro de eliminar este registro?')){
+	$.ajax({
+			type:'GET',
+			url:'php/retorno.php',
+			data:'eliminar='+id,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					$('#retorno-grd').DataTable().ajax.reload();
+				}
+				else
+				{
+					$('#mensaje').html('<p style="color:#F00">Error al eliminar</p>');
+				}
+			}
+		});
+	}
+}
+function modificar(id){
+	$.ajax({
+			type:'GET',
+			url:'php/retorno.php',
+			data:'modificar='+id,
+			success: function(data){
+				response = JSON.parse(data);
+				if(response.success)
+				{
+					$('#id_persona').val(response.res[0].id_persona);
+					$('#id_movil').val(response.res[0].id_movil);
+					$('#id_chofer').val(response.res[0].id_chofer);
+					$('#id_usuario_creador').val(response.res[0].id_usuario_creador);
+					$('#fecha_creacion').val(response.res[0].fecha_creacion);
+					$('#id_usuario_modifica').val(response.res[0].id_usuario_modifica);
+					$('#fecha_modifica').val(response.res[0].fecha_modifica);
+					$('#direccion').val(response.res[0].direccion);
+					$('#hora').val(response.res[0].hora);
+					$('#observacion').val(response.res[0].observacion);
+					$('#accion').val('modificar');
+					$('#id').val(id);
+					$('#modalretorno').modal('show');
+				}
+				else
+				{
+					$('#mensaje').html('<p style="color:#F00">Error al modificar</p>');
+				}
+			}
+		});
+}
+
